@@ -429,6 +429,13 @@
         <label>Uma URL por linha</label>
         <textarea id="url-list" placeholder="https://exemplo.com&#10;https://outro-site.com">https://example.com</textarea>
       </div>
+      <div class="field" style="margin-bottom:8px;">
+        <label>Importar de feed RSS/Atom</label>
+        <div class="field-row" style="align-items:center;">
+          <input type="text" id="rss-url" placeholder="https://exemplo.com/feed.xml" />
+          <button class="btn-sm" id="btn-rss" onclick="importRSS()" style="white-space:nowrap;padding:7px 10px;">📥 Importar</button>
+        </div>
+      </div>
       <div class="field">
         <label>Ordem de visita</label>
         <select id="cfg-order">
@@ -622,6 +629,82 @@ function getUrls() {
     .split('\n')
     .map(u => u.trim())
     .filter(u => /^https?:\/\//i.test(u));
+}
+
+async function importRSS() {
+  const feedUrl = document.getElementById('rss-url').value.trim();
+  if (!feedUrl || !/^https?:\/\//i.test(feedUrl)) {
+    log('URL do feed RSS inválida. Use http:// ou https://', 'err');
+    return;
+  }
+  const btn = document.getElementById('btn-rss');
+  btn.disabled = true;
+  btn.textContent = '…';
+  log(`Importando feed: ${feedUrl}`, 'info');
+  try {
+    let xmlStr = null;
+
+    // Try direct fetch first (works if the server has CORS headers)
+    try {
+      const controller = new AbortController();
+      const tid = setTimeout(() => controller.abort(), 5000);
+      const direct = await fetch(feedUrl, { signal: controller.signal });
+      clearTimeout(tid);
+      if (direct.ok) xmlStr = await direct.text();
+    } catch { /* blocked by CORS or network — fall through to proxy */ }
+
+    // Fallback: public CORS proxy
+    if (!xmlStr) {
+      const proxyUrl = 'https://api.allorigins.win/get?url=' + encodeURIComponent(feedUrl);
+      const resp = await fetch(proxyUrl);
+      if (!resp.ok) throw new Error('Proxy retornou HTTP ' + resp.status);
+      const data = await resp.json();
+      xmlStr = data.contents;
+    }
+
+    if (!xmlStr) throw new Error('Feed vazio ou inacessível.');
+
+    const parser = new DOMParser();
+    const doc = parser.parseFromString(xmlStr, 'text/xml');
+    const urls = [];
+
+    // RSS 2.0: <item> → <link> or <guid isPermaLink="true">
+    doc.querySelectorAll('item').forEach(item => {
+      let url = (item.querySelector('link') || {}).textContent || '';
+      url = url.trim();
+      if (!url) {
+        const guid = item.querySelector('guid');
+        if (guid && guid.getAttribute('isPermaLink') !== 'false')
+          url = guid.textContent.trim();
+      }
+      if (/^https?:\/\//i.test(url)) urls.push(url);
+    });
+
+    // Atom: <entry> → <link href="">
+    if (urls.length === 0) {
+      doc.querySelectorAll('entry').forEach(entry => {
+        const link = entry.querySelector('link[href]');
+        if (link) {
+          const url = (link.getAttribute('href') || '').trim();
+          if (/^https?:\/\//i.test(url)) urls.push(url);
+        }
+      });
+    }
+
+    if (urls.length === 0) {
+      log('Nenhuma URL encontrada no feed. Verifique se o link é um feed RSS/Atom válido.', 'warn');
+    } else {
+      const ta = document.getElementById('url-list');
+      const existing = ta.value.trim();
+      ta.value = existing ? existing + '\n' + urls.join('\n') : urls.join('\n');
+      log(`✓ ${urls.length} URL(s) importadas do feed RSS.`, 'ok');
+    }
+  } catch (e) {
+    log('Falha ao importar RSS: ' + e.message, 'err');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '📥 Importar';
+  }
 }
 
 function pickUrl(urls, index) {
