@@ -21,6 +21,7 @@
     --green2: #15a360;
     --amber: #f0a030;
     --red: #e84b4b;
+    --purple: #a855f7;
     --radius: 10px;
     --radius-lg: 16px;
   }
@@ -63,6 +64,8 @@
     font-size: 16px;
   }
 
+  .header-right { display: flex; align-items: center; gap: 10px; }
+
   .badge-live {
     font-size: 11px;
     padding: 3px 8px;
@@ -74,11 +77,24 @@
     display: none;
   }
   .badge-live.show { display: inline-block; animation: blink 1.6s infinite; }
+
+  .badge-paused {
+    font-size: 11px;
+    padding: 3px 8px;
+    border-radius: 20px;
+    background: rgba(240,160,48,0.15);
+    color: var(--amber);
+    border: 1px solid rgba(240,160,48,0.3);
+    font-weight: 500;
+    display: none;
+  }
+  .badge-paused.show { display: inline-block; }
+
   @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.5} }
 
   .main {
     display: grid;
-    grid-template-columns: 360px 1fr;
+    grid-template-columns: 390px 1fr;
     flex: 1;
     gap: 0;
   }
@@ -102,10 +118,21 @@
     margin-bottom: 10px;
   }
 
+  .section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  .section-header .section-label { margin-bottom: 0; }
+
   .field { display: flex; flex-direction: column; gap: 6px; }
   .field label { font-size: 13px; color: var(--muted); }
 
-  input[type="text"], input[type="number"], select {
+  .field-row { display: flex; gap: 8px; }
+  .field-row .field { flex: 1; }
+
+  input[type="text"], input[type="number"], select, textarea {
     background: var(--surface2);
     border: 1px solid var(--border2);
     border-radius: var(--radius);
@@ -117,8 +144,9 @@
     width: 100%;
     font-family: inherit;
   }
-  input:focus, select:focus { border-color: var(--accent); }
+  input:focus, select:focus, textarea:focus { border-color: var(--accent); }
   select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%237a7a8c'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 10px center; padding-right: 28px; }
+  textarea { resize: vertical; min-height: 72px; line-height: 1.6; }
 
   .toggle-group { display: flex; flex-direction: column; gap: 10px; }
   .toggle-row { display: flex; align-items: center; justify-content: space-between; }
@@ -146,20 +174,22 @@
 
   .stats-grid {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 8px;
   }
   .stat-card {
     background: var(--surface2);
     border: 1px solid var(--border);
     border-radius: var(--radius);
-    padding: 12px 14px;
+    padding: 10px 12px;
   }
-  .stat-card .sc-label { font-size: 11px; color: var(--muted); margin-bottom: 4px; }
-  .stat-card .sc-val { font-size: 22px; font-weight: 600; color: var(--text); line-height: 1; }
-  .stat-card .sc-val.green { color: var(--green); }
-  .stat-card .sc-val.amber { color: var(--amber); }
+  .stat-card .sc-label { font-size: 10px; color: var(--muted); margin-bottom: 4px; }
+  .stat-card .sc-val { font-size: 20px; font-weight: 600; color: var(--text); line-height: 1; }
+  .stat-card .sc-val.green  { color: var(--green); }
+  .stat-card .sc-val.amber  { color: var(--amber); }
   .stat-card .sc-val.accent { color: var(--accent); }
+  .stat-card .sc-val.purple { color: var(--purple); }
+  .stat-card .sc-val.red    { color: var(--red); }
 
   .progress-wrap {
     background: var(--surface2);
@@ -189,13 +219,30 @@
   }
   .btn:active { transform: scale(0.98); }
   .btn-start { background: var(--accent); color: #fff; }
-  .btn-start:hover { background: var(--accent2); }
+  .btn-start:hover:not(:disabled) { background: var(--accent2); }
   .btn-start:disabled { opacity: 0.4; cursor: not-allowed; }
+  .btn-pause { background: var(--surface2); color: var(--amber); border: 1px solid rgba(240,160,48,0.3); }
+  .btn-pause:hover:not(:disabled) { background: rgba(240,160,48,0.1); }
+  .btn-pause:disabled { opacity: 0.3; cursor: not-allowed; }
   .btn-stop { background: var(--surface2); color: var(--red); border: 1px solid rgba(232,75,75,0.3); }
-  .btn-stop:hover { background: rgba(232,75,75,0.1); }
+  .btn-stop:hover:not(:disabled) { background: rgba(232,75,75,0.1); }
   .btn-stop:disabled { opacity: 0.3; cursor: not-allowed; }
-  .btn-row { display: flex; gap: 10px; }
+  .btn-row { display: flex; gap: 8px; }
   .btn-row .btn { width: auto; flex: 1; }
+
+  .btn-sm {
+    padding: 4px 8px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 500;
+    cursor: pointer;
+    border: 1px solid var(--border2);
+    background: var(--surface2);
+    color: var(--muted);
+    transition: color .15s, border-color .15s;
+    font-family: inherit;
+  }
+  .btn-sm:hover { color: var(--text); border-color: var(--accent); }
 
   .log-box {
     background: var(--surface2);
@@ -215,11 +262,27 @@
   .log-box::-webkit-scrollbar-track { background: transparent; }
   .log-box::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 4px; }
   .ll { line-height: 1.5; }
-  .ll.ok { color: var(--green); }
+  .ll.ok   { color: var(--green); }
   .ll.warn { color: var(--amber); }
-  .ll.err { color: var(--red); }
+  .ll.err  { color: var(--red); }
   .ll.info { color: #8899cc; }
-  .ll.dim { color: var(--muted); }
+  .ll.dim  { color: var(--muted); }
+
+  .history-list { display: flex; flex-direction: column; gap: 6px; }
+  .history-item {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 8px 10px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: border-color .15s;
+  }
+  .history-item:hover { border-color: var(--accent); }
+  .history-item .hi-url { color: var(--accent); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 3px; }
+  .history-item .hi-meta { color: var(--muted); display: flex; gap: 8px; flex-wrap: wrap; }
+  .history-item .hi-views { color: var(--green); font-weight: 600; }
+  .history-empty { font-size: 12px; color: var(--muted); text-align: center; padding: 12px 0; }
 
   .viewer-area {
     display: flex;
@@ -257,10 +320,12 @@
     font-weight: 500;
     white-space: nowrap;
   }
-  .vis-idle { background: var(--surface); color: var(--muted); border: 1px solid var(--border2); }
-  .vis-loading { background: rgba(240,160,48,0.15); color: var(--amber); border: 1px solid rgba(240,160,48,0.3); }
-  .vis-scrolling { background: rgba(91,127,255,0.15); color: var(--accent); border: 1px solid rgba(91,127,255,0.3); }
-  .vis-done { background: rgba(34,200,122,0.15); color: var(--green); border: 1px solid rgba(34,200,122,0.3); }
+  .vis-idle     { background: var(--surface); color: var(--muted); border: 1px solid var(--border2); }
+  .vis-loading  { background: rgba(240,160,48,0.15); color: var(--amber); border: 1px solid rgba(240,160,48,0.3); }
+  .vis-scrolling{ background: rgba(91,127,255,0.15); color: var(--accent); border: 1px solid rgba(91,127,255,0.3); }
+  .vis-done     { background: rgba(34,200,122,0.15); color: var(--green); border: 1px solid rgba(34,200,122,0.3); }
+  .vis-paused   { background: rgba(240,160,48,0.15); color: var(--amber); border: 1px solid rgba(240,160,48,0.3); }
+  .vis-error    { background: rgba(232,75,75,0.15); color: var(--red); border: 1px solid rgba(232,75,75,0.3); }
 
   .frame-wrap {
     flex: 1;
@@ -336,7 +401,7 @@
   .cycle-progress-wrap { flex: 1; background: var(--border); border-radius: 4px; height: 4px; overflow: hidden; }
   .cycle-progress-fill { height: 100%; background: var(--accent); border-radius: 4px; transition: width .4s; width: 0%; }
 
-  @media (max-width: 800px) {
+  @media (max-width: 900px) {
     .main { grid-template-columns: 1fr; }
     .viewer-area { min-height: 400px; }
   }
@@ -349,17 +414,27 @@
     <div class="logo-icon">&#9654;</div>
     View Booster
   </div>
-  <span class="badge-live" id="live-badge">● AO VIVO</span>
+  <div class="header-right">
+    <span class="badge-paused" id="pause-badge">⏸ PAUSADO</span>
+    <span class="badge-live" id="live-badge">● AO VIVO</span>
+  </div>
 </header>
 
 <div class="main">
   <aside class="sidebar">
 
     <div>
-      <div class="section-label">Alvo</div>
+      <div class="section-label">URLs alvo</div>
+      <div class="field" style="margin-bottom:8px;">
+        <label>Uma URL por linha</label>
+        <textarea id="url-list" placeholder="https://exemplo.com&#10;https://outro-site.com">https://example.com</textarea>
+      </div>
       <div class="field">
-        <label>URL da página</label>
-        <input type="text" id="url-input" placeholder="https://exemplo.com" value="https://example.com" />
+        <label>Ordem de visita</label>
+        <select id="cfg-order">
+          <option value="seq">Sequencial</option>
+          <option value="rand">Aleatória</option>
+        </select>
       </div>
     </div>
 
@@ -375,12 +450,20 @@
           <div class="sc-val accent" id="s-cycle">—</div>
         </div>
         <div class="stat-card">
+          <div class="sc-label">Views/min</div>
+          <div class="sc-val purple" id="s-rate">—</div>
+        </div>
+        <div class="stat-card">
           <div class="sc-label">Tempo total</div>
           <div class="sc-val" id="s-time">0s</div>
         </div>
         <div class="stat-card">
           <div class="sc-label">Rolagens</div>
           <div class="sc-val amber" id="s-scrolls">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="sc-label">Falhas</div>
+          <div class="sc-val red" id="s-fails">0</div>
         </div>
       </div>
       <div style="margin-top:10px;">
@@ -398,9 +481,15 @@
         <label>Total de visitas</label>
         <input type="number" id="cfg-views" value="10" min="1" max="9999" />
       </div>
-      <div class="field" style="margin-bottom:12px;">
-        <label>Tempo por visita (segundos)</label>
-        <input type="number" id="cfg-wait" value="5" min="1" max="120" />
+      <div class="field-row" style="margin-bottom:12px;">
+        <div class="field">
+          <label>Tempo mínimo (s)</label>
+          <input type="number" id="cfg-wait-min" value="4" min="1" max="300" />
+        </div>
+        <div class="field">
+          <label>Tempo máximo (s)</label>
+          <input type="number" id="cfg-wait-max" value="8" min="1" max="300" />
+        </div>
       </div>
       <div class="field">
         <label>Velocidade de rolagem</label>
@@ -421,33 +510,52 @@
           <label class="switch"><input type="checkbox" id="tog-scroll" checked><span class="sw-track"></span></label>
         </div>
         <div class="toggle-row">
-          <span>Rolar até o fim antes de sair</span>
-          <label class="switch"><input type="checkbox" id="tog-full" checked><span class="sw-track"></span></label>
-        </div>
-        <div class="toggle-row">
           <span>Recarregar página a cada visita</span>
           <label class="switch"><input type="checkbox" id="tog-reload" checked><span class="sw-track"></span></label>
         </div>
         <div class="toggle-row">
-          <span>Randomizar tempo de espera</span>
-          <label class="switch"><input type="checkbox" id="tog-rand"><span class="sw-track"></span></label>
+          <span>Modo loop (repetir ciclo)</span>
+          <label class="switch"><input type="checkbox" id="tog-loop"><span class="sw-track"></span></label>
+        </div>
+        <div class="toggle-row">
+          <span>Notificar ao concluir</span>
+          <label class="switch"><input type="checkbox" id="tog-notify"><span class="sw-track"></span></label>
         </div>
       </div>
     </div>
 
     <div>
       <div class="section-label">Controles</div>
-      <div class="btn-row" style="margin-bottom:10px;">
+      <div class="btn-row" style="margin-bottom:8px;">
         <button class="btn btn-start" id="btn-start" onclick="startBooster()">&#9654; Iniciar</button>
-        <button class="btn btn-stop" id="btn-stop" onclick="stopBooster()" disabled>&#9632; Parar</button>
+        <button class="btn btn-pause" id="btn-pause" onclick="togglePause()" disabled>⏸ Pausar</button>
+        <button class="btn btn-stop"  id="btn-stop"  onclick="stopBooster()"  disabled>&#9632; Parar</button>
       </div>
-      <button class="btn" style="background:var(--surface2);color:var(--muted);border:1px solid var(--border2);font-size:13px;font-weight:400;" onclick="resetAll()">Resetar estatísticas</button>
+      <div class="btn-row">
+        <button class="btn" style="background:var(--surface2);color:var(--muted);border:1px solid var(--border2);font-size:13px;font-weight:400;" onclick="resetAll()">Resetar estatísticas</button>
+      </div>
     </div>
 
     <div>
-      <div class="section-label">Log</div>
+      <div class="section-header">
+        <div class="section-label">Log</div>
+        <div style="display:flex;gap:6px;">
+          <button class="btn-sm" onclick="exportLog()">Exportar</button>
+          <button class="btn-sm" onclick="clearLog()">Limpar</button>
+        </div>
+      </div>
       <div class="log-box" id="log-box">
         <div class="ll dim">Aguardando início...</div>
+      </div>
+    </div>
+
+    <div>
+      <div class="section-header">
+        <div class="section-label">Histórico</div>
+        <button class="btn-sm" onclick="clearHistory()">Limpar</button>
+      </div>
+      <div id="history-list" class="history-list">
+        <div class="history-empty">Nenhuma sessão registrada.</div>
       </div>
     </div>
 
@@ -464,7 +572,7 @@
         <div style="font-size:48px;opacity:0.15;">&#9654;</div>
         <div class="overlay-text">Inicie a automação para visualizar</div>
       </div>
-      <iframe id="viewer-frame" src="about:blank" sandbox="allow-scripts allow-same-origin allow-forms"></iframe>
+      <iframe id="viewer-frame" src="about:blank" sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe>
       <div class="scroll-indicator" id="scroll-ind">
         <div class="scroll-thumb" id="scroll-thumb"></div>
       </div>
@@ -479,17 +587,59 @@
 </div>
 
 <script>
+// ── State ──────────────────────────────────────────────────────────────────
 let running = false;
 let stopped = false;
-let totalViews = 0;
-let totalScrolls = 0;
-let startTime = null;
-let timerInterval = null;
-let scrollAnim = null;
-let currentScrollPos = 0;
+let paused  = false;
+let pauseResolve = null;
 
+let totalViews   = 0;
+let totalScrolls = 0;
+let totalFails   = 0;
+let startTime    = null;
+let timerInterval = null;
+
+const ORIG_TITLE = document.title;
+
+// ── Utilities ──────────────────────────────────────────────────────────────
+function sleep(ms) {
+  return new Promise(res => setTimeout(res, ms));
+}
+
+async function waitPausable(ms) {
+  const end = Date.now() + ms;
+  while (Date.now() < end) {
+    if (stopped) return;
+    if (paused) {
+      await new Promise(res => { pauseResolve = res; });
+    }
+    await sleep(Math.min(100, Math.max(0, end - Date.now())));
+  }
+}
+
+function getUrls() {
+  return document.getElementById('url-list').value
+    .split('\n')
+    .map(u => u.trim())
+    .filter(u => /^https?:\/\//i.test(u));
+}
+
+function pickUrl(urls, index) {
+  const mode = document.getElementById('cfg-order').value;
+  if (mode === 'rand') return urls[Math.floor(Math.random() * urls.length)];
+  return urls[index % urls.length];
+}
+
+function getRandWait() {
+  const minV = Math.max(1, parseInt(document.getElementById('cfg-wait-min').value) || 4);
+  const maxV = Math.max(minV, parseInt(document.getElementById('cfg-wait-max').value) || 8);
+  return (minV + Math.random() * (maxV - minV)) * 1000;
+}
+
+// ── Logging ────────────────────────────────────────────────────────────────
 function log(msg, type = 'dim') {
   const box = document.getElementById('log-box');
+  while (box.children.length >= 200) box.removeChild(box.firstChild);
   const ts = new Date().toLocaleTimeString('pt-BR');
   const d = document.createElement('div');
   d.className = 'll ' + type;
@@ -502,6 +652,31 @@ function clearLog() {
   document.getElementById('log-box').innerHTML = '';
 }
 
+function exportLog() {
+  const lines = Array.from(document.getElementById('log-box').children)
+    .map(el => el.textContent).join('\n');
+  if (!lines) { log('Nenhum conteúdo para exportar.', 'warn'); return; }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(lines)
+      .then(() => log('Log copiado para a área de transferência.', 'ok'))
+      .catch(() => fallbackCopy(lines));
+  } else {
+    fallbackCopy(lines);
+  }
+}
+
+function fallbackCopy(text) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.cssText = 'position:fixed;opacity:0;top:0;left:0;';
+  document.body.appendChild(ta);
+  ta.focus(); ta.select();
+  try { document.execCommand('copy'); log('Log copiado para a área de transferência.', 'ok'); }
+  catch { log('Não foi possível copiar o log.', 'err'); }
+  document.body.removeChild(ta);
+}
+
+// ── Stats ──────────────────────────────────────────────────────────────────
 function setBadge(text, cls) {
   const b = document.getElementById('vis-badge');
   b.textContent = text;
@@ -516,23 +691,23 @@ function setProgress(pct) {
 }
 
 function updateStats() {
-  document.getElementById('s-views').textContent = totalViews;
+  document.getElementById('s-views').textContent   = totalViews;
   document.getElementById('s-scrolls').textContent = totalScrolls;
+  document.getElementById('s-fails').textContent   = totalFails;
   if (startTime) {
     const secs = Math.floor((Date.now() - startTime) / 1000);
-    document.getElementById('s-time').textContent = secs < 60 ? secs + 's' : Math.floor(secs/60) + 'm' + (secs%60) + 's';
+    document.getElementById('s-time').textContent =
+      secs < 60 ? secs + 's' : Math.floor(secs / 60) + 'm' + (secs % 60) + 's';
+    const mins = secs / 60;
+    document.getElementById('s-rate').textContent =
+      mins > 0 ? (totalViews / mins).toFixed(1) : '—';
   }
+  if (running) document.title = `(${totalViews} views) View Booster`;
 }
 
-function sleep(ms) {
-  return new Promise(res => {
-    const t = setTimeout(res, ms);
-    window._sleepTimer = t;
-  });
-}
-
+// ── Loader ─────────────────────────────────────────────────────────────────
 async function loadUrl(url) {
-  const frame = document.getElementById('viewer-frame');
+  const frame   = document.getElementById('viewer-frame');
   const overlay = document.getElementById('overlay');
   overlay.innerHTML = '<div class="spinner"></div><div class="overlay-text">Carregando página...</div>';
   overlay.style.display = 'flex';
@@ -540,51 +715,134 @@ async function loadUrl(url) {
   document.getElementById('url-display').textContent = url;
 
   return new Promise(res => {
-    frame.onload = () => {
-      overlay.style.display = 'none';
-      res();
-    };
-    frame.onerror = () => { overlay.style.display = 'none'; res(); };
+    let done = false;
+    const finish = ok => { if (!done) { done = true; overlay.style.display = 'none'; res(ok); } };
+    frame.onload  = () => finish(true);
+    frame.onerror = () => finish(false);
     frame.src = url;
-    setTimeout(() => { overlay.style.display = 'none'; res(); }, 6000);
+    setTimeout(() => finish(true), 8000);
   });
 }
 
+// ── Scroll simulation ──────────────────────────────────────────────────────
 async function simulateScroll(waitMs) {
   const speed = parseInt(document.getElementById('cfg-speed').value);
-  const scrollFull = document.getElementById('tog-full').checked;
-  const ind = document.getElementById('scroll-ind');
+  const ind   = document.getElementById('scroll-ind');
   const thumb = document.getElementById('scroll-thumb');
   ind.classList.add('visible');
   setBadge('Rolando...', 'vis-scrolling');
-  currentScrollPos = 0;
 
   const steps = Math.max(6, Math.floor(waitMs / speed));
+
+  // Scroll down
   for (let i = 0; i <= steps; i++) {
     if (stopped) break;
-    const pct = i / steps;
-    const thumbTop = Math.round(pct * (200 - 30));
-    thumb.style.top = thumbTop + 'px';
-    setProgress(pct * 100);
+    if (paused) { await new Promise(res => { pauseResolve = res; }); }
+    thumb.style.top = Math.round((i / steps) * (200 - 30)) + 'px';
+    setProgress((i / steps) * 100);
     await sleep(speed);
   }
+
+  // Scroll back up (simulate human behavior)
+  if (!stopped && !paused) {
+    const upSteps = Math.ceil(steps / 3);
+    for (let i = steps; i >= 0; i -= Math.ceil(steps / upSteps)) {
+      if (stopped) break;
+      thumb.style.top = Math.round((i / steps) * (200 - 30)) + 'px';
+      await sleep(speed * 2);
+    }
+    thumb.style.top = '0px';
+  }
+
   if (!stopped) totalScrolls++;
   ind.classList.remove('visible');
 }
 
-async function startBooster() {
-  const url = document.getElementById('url-input').value.trim();
-  if (!url || !url.startsWith('http')) { log('URL inválida! Comece com http:// ou https://', 'err'); return; }
+// ── Notifications ──────────────────────────────────────────────────────────
+async function requestNotifyPermission() {
+  if ('Notification' in window && Notification.permission === 'default') {
+    await Notification.requestPermission();
+  }
+}
 
-  const total = Math.max(1, parseInt(document.getElementById('cfg-views').value) || 10);
-  const waitBase = Math.max(1, parseInt(document.getElementById('cfg-wait').value) || 5) * 1000;
+function notifyComplete(views) {
+  if (!document.getElementById('tog-notify').checked) return;
+  if ('Notification' in window && Notification.permission === 'granted') {
+    new Notification('View Booster', {
+      body: `Concluído! ${views} views registradas.`,
+      icon: 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#5b7fff"/><polygon points="12,8 26,16 12,24" fill="white"/></svg>')
+    });
+  }
+}
+
+// ── Session history ────────────────────────────────────────────────────────
+const HIST_KEY = 'vb_history';
+
+function saveSession(urlLabel, views, fails, duration) {
+  if (views === 0) return;
+  const hist = JSON.parse(localStorage.getItem(HIST_KEY) || '[]');
+  hist.unshift({ url: urlLabel, views, fails, duration, date: new Date().toLocaleString('pt-BR') });
+  if (hist.length > 10) hist.splice(10);
+  localStorage.setItem(HIST_KEY, JSON.stringify(hist));
+  renderHistory();
+}
+
+function clearHistory() {
+  localStorage.removeItem(HIST_KEY);
+  renderHistory();
+}
+
+function renderHistory() {
+  const hist = JSON.parse(localStorage.getItem(HIST_KEY) || '[]');
+  const container = document.getElementById('history-list');
+  if (hist.length === 0) {
+    container.innerHTML = '<div class="history-empty">Nenhuma sessão registrada.</div>';
+    return;
+  }
+  container.innerHTML = '';
+  hist.forEach(s => {
+    const item = document.createElement('div');
+    item.className = 'history-item';
+    const displayUrl = s.url.includes('\n') ? s.url.split('\n')[0] + ' …' : s.url;
+    item.title = 'Clique para restaurar esta URL';
+    item.innerHTML =
+      `<div class="hi-url">${displayUrl}</div>` +
+      `<div class="hi-meta">` +
+        `<span class="hi-views">▲ ${s.views} views</span>` +
+        (s.fails > 0 ? `<span style="color:var(--red)">✗ ${s.fails} falhas</span>` : '') +
+        `<span>${s.duration}</span>` +
+        `<span>${s.date}</span>` +
+      `</div>`;
+    item.onclick = () => {
+      document.getElementById('url-list').value = s.url;
+      log(`URL restaurada: ${s.url}`, 'info');
+    };
+    container.appendChild(item);
+  });
+}
+
+// ── Main loop ──────────────────────────────────────────────────────────────
+async function startBooster() {
+  const urls = getUrls();
+  if (urls.length === 0) {
+    log('Nenhuma URL válida! Use http:// ou https://', 'err');
+    return;
+  }
+
+  if (document.getElementById('tog-notify').checked) {
+    await requestNotifyPermission();
+  }
+
+  const total    = Math.max(1, parseInt(document.getElementById('cfg-views').value) || 10);
   const doScroll = document.getElementById('tog-scroll').checked;
   const doReload = document.getElementById('tog-reload').checked;
-  const doRand = document.getElementById('tog-rand').checked;
+  const loopMode = document.getElementById('tog-loop').checked;
 
-  running = true; stopped = false;
+  running = true; stopped = false; paused = false;
+
   document.getElementById('btn-start').disabled = true;
-  document.getElementById('btn-stop').disabled = false;
+  document.getElementById('btn-pause').disabled = false;
+  document.getElementById('btn-stop').disabled  = false;
   document.getElementById('live-badge').classList.add('show');
   document.getElementById('cb-total').textContent = total;
 
@@ -592,98 +850,169 @@ async function startBooster() {
   timerInterval = setInterval(updateStats, 1000);
 
   clearLog();
-  log(`Iniciando ${total} visitas em: ${url}`, 'ok');
+  log(`Iniciando ${total} visita(s) em ${urls.length} URL(s)${loopMode ? ' [loop]' : ''}`, 'ok');
+  if (urls.length > 1) log(`URLs: ${urls.join(' | ')}`, 'info');
 
-  for (let i = 1; i <= total; i++) {
-    if (stopped) break;
+  let loopCount = 0;
+  let keepGoing = true;
 
-    document.getElementById('s-cycle').textContent = i + '/' + total;
-    document.getElementById('cb-current').textContent = i;
-    document.getElementById('cb-status').textContent = 'Carregando...';
-    log(`Visita ${i}/${total} — abrindo página...`, 'info');
-    setProgress(0);
+  while (keepGoing) {
+    loopCount++;
+    if (loopMode && loopCount > 1) log(`── Loop #${loopCount} ──`, 'info');
 
-    if (doReload || i === 1) await loadUrl(url);
-    else setBadge('Ativo', 'vis-done');
+    for (let i = 1; i <= total; i++) {
+      if (stopped) break;
 
-    if (stopped) break;
+      const url = pickUrl(urls, i - 1);
+      const label = loopMode && loopCount > 1 ? `${loopCount}.${i}` : `${i}`;
 
-    const wait = doRand ? waitBase * (0.7 + Math.random() * 0.6) : waitBase;
+      document.getElementById('s-cycle').textContent   = label + '/' + total;
+      document.getElementById('cb-current').textContent = label;
+      document.getElementById('cb-status').textContent  = 'Carregando...';
+      log(`Visita ${label}/${total} — ${url}`, 'info');
+      setProgress(0);
 
-    if (doScroll) {
-      document.getElementById('cb-status').textContent = 'Rolando...';
-      log(`  Rolando página (${Math.round(wait/1000)}s)...`, 'dim');
-      await simulateScroll(wait);
-    } else {
-      setBadge('Visitando...', 'vis-done');
-      document.getElementById('cb-status').textContent = 'Aguardando...';
-      for (let t = 0; t < wait; t += 200) {
-        if (stopped) break;
-        setProgress((t / wait) * 100);
-        await sleep(200);
+      let loaded;
+      if (doReload || i === 1) {
+        loaded = await loadUrl(url);
+      } else {
+        setBadge('Ativo', 'vis-done');
+        loaded = true;
+      }
+
+      if (!loaded) {
+        totalFails++;
+        updateStats();
+        log(`  Falha ao carregar: ${url}`, 'err');
+        continue;
+      }
+
+      if (stopped) break;
+
+      const wait = getRandWait();
+
+      if (doScroll) {
+        document.getElementById('cb-status').textContent = 'Rolando...';
+        log(`  Rolando página (${(wait / 1000).toFixed(1)}s)...`, 'dim');
+        await simulateScroll(wait);
+      } else {
+        setBadge('Visitando...', 'vis-done');
+        document.getElementById('cb-status').textContent = 'Aguardando...';
+        const tStart = Date.now();
+        while (Date.now() - tStart < wait) {
+          if (stopped) break;
+          setProgress(((Date.now() - tStart) / wait) * 100);
+          await waitPausable(200);
+        }
+      }
+
+      if (!stopped) {
+        totalViews++;
+        updateStats();
+        log(`  Visita ${label} concluída! Total: ${totalViews} views`, 'ok');
+        setBadge('Visita ok', 'vis-done');
+        document.getElementById('cb-status').textContent = 'Concluído';
+        setProgress(100);
+        await waitPausable(400);
       }
     }
 
-    if (!stopped) {
-      totalViews++;
-      updateStats();
-      log(`  Visita ${i} concluída! Total: ${totalViews} views`, 'ok');
-      setBadge('Visita ok', 'vis-done');
-      document.getElementById('cb-status').textContent = 'Concluído';
-      setProgress(100);
-      await sleep(400);
-    }
+    keepGoing = loopMode && !stopped;
+    if (keepGoing) await waitPausable(800);
   }
+
+  const elapsed = startTime ? Math.floor((Date.now() - startTime) / 1000) : 0;
+  const duration = elapsed < 60 ? elapsed + 's' : Math.floor(elapsed / 60) + 'm' + (elapsed % 60) + 's';
 
   clearInterval(timerInterval);
   running = false;
 
   if (!stopped) {
-    log(`=== Concluído! ${totalViews} views registradas ===`, 'ok');
+    log(`=== Concluído! ${totalViews} views em ${duration} ===`, 'ok');
     setBadge('Pronto', 'vis-done');
-    document.getElementById('s-cycle').textContent = '✓';
-    document.getElementById('cb-status').textContent = 'Pronto';
+    document.getElementById('s-cycle').textContent    = '✓';
+    document.getElementById('cb-status').textContent  = 'Pronto';
+    saveSession(urls.join('\n'), totalViews, totalFails, duration);
+    notifyComplete(totalViews);
   } else {
-    log(`Parado pelo usuário. ${totalViews} views até agora.`, 'warn');
+    log(`Parado. ${totalViews} views em ${duration}.`, 'warn');
     setBadge('Parado', 'vis-idle');
     document.getElementById('cb-status').textContent = 'Parado';
+    if (totalViews > 0) saveSession(urls.join('\n'), totalViews, totalFails, duration);
   }
 
   document.getElementById('btn-start').disabled = false;
-  document.getElementById('btn-stop').disabled = true;
+  document.getElementById('btn-pause').disabled = true;
+  document.getElementById('btn-stop').disabled  = true;
   document.getElementById('live-badge').classList.remove('show');
+  document.getElementById('pause-badge').classList.remove('show');
+  document.title = ORIG_TITLE;
+}
+
+// ── Controls ───────────────────────────────────────────────────────────────
+function togglePause() {
+  if (!running) return;
+  if (!paused) {
+    paused = true;
+    document.getElementById('btn-pause').textContent = '▶ Continuar';
+    document.getElementById('live-badge').classList.remove('show');
+    document.getElementById('pause-badge').classList.add('show');
+    setBadge('Pausado', 'vis-paused');
+    document.getElementById('cb-status').textContent = 'Pausado';
+    document.title = '(pausado) View Booster';
+    log('Automação pausada.', 'warn');
+  } else {
+    paused = false;
+    if (pauseResolve) { pauseResolve(); pauseResolve = null; }
+    document.getElementById('btn-pause').textContent = '⏸ Pausar';
+    document.getElementById('pause-badge').classList.remove('show');
+    document.getElementById('live-badge').classList.add('show');
+    document.title = `(${totalViews} views) View Booster`;
+    log('Automação retomada.', 'info');
+  }
 }
 
 function stopBooster() {
-  stopped = true; running = false;
+  stopped = true; running = false; paused = false;
+  if (pauseResolve) { pauseResolve(); pauseResolve = null; }
   clearInterval(timerInterval);
-  if (window._sleepTimer) clearTimeout(window._sleepTimer);
   document.getElementById('btn-start').disabled = false;
-  document.getElementById('btn-stop').disabled = true;
+  document.getElementById('btn-pause').disabled = true;
+  document.getElementById('btn-stop').disabled  = true;
   document.getElementById('live-badge').classList.remove('show');
+  document.getElementById('pause-badge').classList.remove('show');
   document.getElementById('scroll-ind').classList.remove('visible');
   log('Automação interrompida pelo usuário.', 'warn');
   setBadge('Parado', 'vis-idle');
+  document.title = ORIG_TITLE;
 }
 
 function resetAll() {
   if (running) return;
-  totalViews = 0; totalScrolls = 0; startTime = null;
-  document.getElementById('s-views').textContent = '0';
+  totalViews = 0; totalScrolls = 0; totalFails = 0; startTime = null;
+  document.getElementById('s-views').textContent   = '0';
   document.getElementById('s-scrolls').textContent = '0';
-  document.getElementById('s-time').textContent = '0s';
-  document.getElementById('s-cycle').textContent = '—';
+  document.getElementById('s-fails').textContent   = '0';
+  document.getElementById('s-time').textContent    = '0s';
+  document.getElementById('s-rate').textContent    = '—';
+  document.getElementById('s-cycle').textContent   = '—';
   document.getElementById('cb-current').textContent = '0';
-  document.getElementById('cb-status').textContent = '—';
+  document.getElementById('cb-status').textContent  = '—';
   setProgress(0);
   document.getElementById('viewer-frame').src = 'about:blank';
   document.getElementById('url-display').textContent = '—';
   setBadge('Parado', 'vis-idle');
-  document.getElementById('overlay').innerHTML = '<div style="font-size:48px;opacity:0.15;">&#9654;</div><div class="overlay-text">Inicie a automação para visualizar</div>';
+  document.getElementById('overlay').innerHTML =
+    '<div style="font-size:48px;opacity:0.15;">&#9654;</div>' +
+    '<div class="overlay-text">Inicie a automação para visualizar</div>';
   document.getElementById('overlay').style.display = 'flex';
   clearLog();
   log('Resetado.', 'dim');
+  document.title = ORIG_TITLE;
 }
+
+// ── Init ───────────────────────────────────────────────────────────────────
+renderHistory();
 </script>
 </body>
 </html>
