@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>View Booster — Automação de Visitas</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0f0f13;
+    --surface: #18181f;
+    --surface2: #202028;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.13);
+    --text: #e8e8f0;
+    --muted: #7a7a8c;
+    --accent: #5b7fff;
+    --accent2: #3d5ce8;
+    --green: #22c87a;
+    --green2: #15a360;
+    --amber: #f0a030;
+    --red: #e84b4b;
+    --radius: 10px;
+    --radius-lg: 16px;
+  }
+
+  body {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  header {
+    padding: 18px 28px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--surface);
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: -0.3px;
+  }
+
+  .logo-icon {
+    width: 32px;
+    height: 32px;
+    background: var(--accent);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+  }
+
+  .badge-live {
+    font-size: 11px;
+    padding: 3px 8px;
+    border-radius: 20px;
+    background: rgba(34,200,122,0.15);
+    color: var(--green);
+    border: 1px solid rgba(34,200,122,0.3);
+    font-weight: 500;
+    display: none;
+  }
+  .badge-live.show { display: inline-block; animation: blink 1.6s infinite; }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.5} }
+
+  .main {
+    display: grid;
+    grid-template-columns: 360px 1fr;
+    flex: 1;
+    gap: 0;
+  }
+
+  .sidebar {
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    padding: 24px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    overflow-y: auto;
+  }
+
+  .section-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  .field label { font-size: 13px; color: var(--muted); }
+
+  input[type="text"], input[type="number"], select {
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    border-radius: var(--radius);
+    color: var(--text);
+    font-size: 13px;
+    padding: 9px 12px;
+    outline: none;
+    transition: border-color .2s;
+    width: 100%;
+    font-family: inherit;
+  }
+  input:focus, select:focus { border-color: var(--accent); }
+  select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%237a7a8c'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 10px center; padding-right: 28px; }
+
+  .toggle-group { display: flex; flex-direction: column; gap: 10px; }
+  .toggle-row { display: flex; align-items: center; justify-content: space-between; }
+  .toggle-row span { font-size: 13px; color: var(--text); }
+
+  .switch { position: relative; width: 40px; height: 22px; cursor: pointer; }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .sw-track {
+    position: absolute; inset: 0;
+    background: var(--border2);
+    border-radius: 22px;
+    transition: .2s;
+  }
+  .sw-track::before {
+    content: "";
+    position: absolute;
+    width: 16px; height: 16px;
+    left: 3px; top: 3px;
+    background: var(--muted);
+    border-radius: 50%;
+    transition: .2s;
+  }
+  .switch input:checked + .sw-track { background: var(--green2); }
+  .switch input:checked + .sw-track::before { transform: translateX(18px); background: #fff; }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .stat-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 14px;
+  }
+  .stat-card .sc-label { font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+  .stat-card .sc-val { font-size: 22px; font-weight: 600; color: var(--text); line-height: 1; }
+  .stat-card .sc-val.green { color: var(--green); }
+  .stat-card .sc-val.amber { color: var(--amber); }
+  .stat-card .sc-val.accent { color: var(--accent); }
+
+  .progress-wrap {
+    background: var(--surface2);
+    border-radius: 6px;
+    height: 6px;
+    overflow: hidden;
+    margin-top: 6px;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--green);
+    border-radius: 6px;
+    transition: width .5s ease;
+    width: 0%;
+  }
+
+  .btn {
+    width: 100%;
+    padding: 11px;
+    border-radius: var(--radius);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: opacity .15s, transform .1s;
+    font-family: inherit;
+  }
+  .btn:active { transform: scale(0.98); }
+  .btn-start { background: var(--accent); color: #fff; }
+  .btn-start:hover { background: var(--accent2); }
+  .btn-start:disabled { opacity: 0.4; cursor: not-allowed; }
+  .btn-stop { background: var(--surface2); color: var(--red); border: 1px solid rgba(232,75,75,0.3); }
+  .btn-stop:hover { background: rgba(232,75,75,0.1); }
+  .btn-stop:disabled { opacity: 0.3; cursor: not-allowed; }
+  .btn-row { display: flex; gap: 10px; }
+  .btn-row .btn { width: auto; flex: 1; }
+
+  .log-box {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 10px 12px;
+    font-family: 'Consolas', 'Courier New', monospace;
+    font-size: 12px;
+    height: 150px;
+    overflow-y: auto;
+    color: var(--muted);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .log-box::-webkit-scrollbar { width: 4px; }
+  .log-box::-webkit-scrollbar-track { background: transparent; }
+  .log-box::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 4px; }
+  .ll { line-height: 1.5; }
+  .ll.ok { color: var(--green); }
+  .ll.warn { color: var(--amber); }
+  .ll.err { color: var(--red); }
+  .ll.info { color: #8899cc; }
+  .ll.dim { color: var(--muted); }
+
+  .viewer-area {
+    display: flex;
+    flex-direction: column;
+    background: var(--bg);
+    position: relative;
+  }
+
+  .viewer-topbar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 16px;
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .url-bar {
+    flex: 1;
+    background: var(--surface);
+    border: 1px solid var(--border2);
+    border-radius: 20px;
+    padding: 6px 14px;
+    font-size: 13px;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .vis-badge {
+    font-size: 11px;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .vis-idle { background: var(--surface); color: var(--muted); border: 1px solid var(--border2); }
+  .vis-loading { background: rgba(240,160,48,0.15); color: var(--amber); border: 1px solid rgba(240,160,48,0.3); }
+  .vis-scrolling { background: rgba(91,127,255,0.15); color: var(--accent); border: 1px solid rgba(91,127,255,0.3); }
+  .vis-done { background: rgba(34,200,122,0.15); color: var(--green); border: 1px solid rgba(34,200,122,0.3); }
+
+  .frame-wrap {
+    flex: 1;
+    position: relative;
+    overflow: hidden;
+    min-height: 400px;
+  }
+
+  iframe {
+    width: 100%;
+    height: 100%;
+    border: none;
+    display: block;
+  }
+
+  .frame-overlay {
+    position: absolute;
+    inset: 0;
+    background: var(--bg);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    z-index: 10;
+  }
+
+  .spinner {
+    width: 40px; height: 40px;
+    border: 3px solid var(--border2);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin .8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .overlay-text { font-size: 14px; color: var(--muted); }
+
+  .scroll-indicator {
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 4px;
+    background: var(--border2);
+    border-radius: 4px;
+    height: 200px;
+    z-index: 20;
+    display: none;
+  }
+  .scroll-thumb {
+    width: 100%;
+    background: var(--accent);
+    border-radius: 4px;
+    position: absolute;
+    top: 0;
+    height: 30px;
+    transition: top .3s ease;
+  }
+  .scroll-indicator.visible { display: block; }
+
+  .cycle-bar {
+    padding: 8px 16px;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .cycle-bar .cb-label { white-space: nowrap; }
+  .cycle-progress-wrap { flex: 1; background: var(--border); border-radius: 4px; height: 4px; overflow: hidden; }
+  .cycle-progress-fill { height: 100%; background: var(--accent); border-radius: 4px; transition: width .4s; width: 0%; }
+
+  @media (max-width: 800px) {
+    .main { grid-template-columns: 1fr; }
+    .viewer-area { min-height: 400px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">&#9654;</div>
+    View Booster
+  </div>
+  <span class="badge-live" id="live-badge">● AO VIVO</span>
+</header>
+
+<div class="main">
+  <aside class="sidebar">
+
+    <div>
+      <div class="section-label">Alvo</div>
+      <div class="field">
+        <label>URL da página</label>
+        <input type="text" id="url-input" placeholder="https://exemplo.com" value="https://example.com" />
+      </div>
+    </div>
+
+    <div>
+      <div class="section-label">Estatísticas</div>
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="sc-label">Views totais</div>
+          <div class="sc-val green" id="s-views">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="sc-label">Ciclo atual</div>
+          <div class="sc-val accent" id="s-cycle">—</div>
+        </div>
+        <div class="stat-card">
+          <div class="sc-label">Tempo total</div>
+          <div class="sc-val" id="s-time">0s</div>
+        </div>
+        <div class="stat-card">
+          <div class="sc-label">Rolagens</div>
+          <div class="sc-val amber" id="s-scrolls">0</div>
+        </div>
+      </div>
+      <div style="margin-top:10px;">
+        <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:4px;">
+          <span>Progresso do ciclo</span>
+          <span id="pct-label">0%</span>
+        </div>
+        <div class="progress-wrap"><div class="progress-fill" id="prog-fill"></div></div>
+      </div>
+    </div>
+
+    <div>
+      <div class="section-label">Configuração</div>
+      <div class="field" style="margin-bottom:12px;">
+        <label>Total de visitas</label>
+        <input type="number" id="cfg-views" value="10" min="1" max="9999" />
+      </div>
+      <div class="field" style="margin-bottom:12px;">
+        <label>Tempo por visita (segundos)</label>
+        <input type="number" id="cfg-wait" value="5" min="1" max="120" />
+      </div>
+      <div class="field">
+        <label>Velocidade de rolagem</label>
+        <select id="cfg-speed">
+          <option value="50">Muito rápida</option>
+          <option value="120" selected>Rápida</option>
+          <option value="250">Média</option>
+          <option value="500">Lenta</option>
+        </select>
+      </div>
+    </div>
+
+    <div>
+      <div class="section-label">Opções</div>
+      <div class="toggle-group">
+        <div class="toggle-row">
+          <span>Rolar página automaticamente</span>
+          <label class="switch"><input type="checkbox" id="tog-scroll" checked><span class="sw-track"></span></label>
+        </div>
+        <div class="toggle-row">
+          <span>Rolar até o fim antes de sair</span>
+          <label class="switch"><input type="checkbox" id="tog-full" checked><span class="sw-track"></span></label>
+        </div>
+        <div class="toggle-row">
+          <span>Recarregar página a cada visita</span>
+          <label class="switch"><input type="checkbox" id="tog-reload" checked><span class="sw-track"></span></label>
+        </div>
+        <div class="toggle-row">
+          <span>Randomizar tempo de espera</span>
+          <label class="switch"><input type="checkbox" id="tog-rand"><span class="sw-track"></span></label>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="section-label">Controles</div>
+      <div class="btn-row" style="margin-bottom:10px;">
+        <button class="btn btn-start" id="btn-start" onclick="startBooster()">&#9654; Iniciar</button>
+        <button class="btn btn-stop" id="btn-stop" onclick="stopBooster()" disabled>&#9632; Parar</button>
+      </div>
+      <button class="btn" style="background:var(--surface2);color:var(--muted);border:1px solid var(--border2);font-size:13px;font-weight:400;" onclick="resetAll()">Resetar estatísticas</button>
+    </div>
+
+    <div>
+      <div class="section-label">Log</div>
+      <div class="log-box" id="log-box">
+        <div class="ll dim">Aguardando início...</div>
+      </div>
+    </div>
+
+  </aside>
+
+  <div class="viewer-area">
+    <div class="viewer-topbar">
+      <div class="url-bar" id="url-display">—</div>
+      <span class="vis-badge vis-idle" id="vis-badge">Parado</span>
+    </div>
+
+    <div class="frame-wrap">
+      <div class="frame-overlay" id="overlay">
+        <div style="font-size:48px;opacity:0.15;">&#9654;</div>
+        <div class="overlay-text">Inicie a automação para visualizar</div>
+      </div>
+      <iframe id="viewer-frame" src="about:blank" sandbox="allow-scripts allow-same-origin allow-forms"></iframe>
+      <div class="scroll-indicator" id="scroll-ind">
+        <div class="scroll-thumb" id="scroll-thumb"></div>
+      </div>
+    </div>
+
+    <div class="cycle-bar">
+      <span class="cb-label">Visita <span id="cb-current">0</span> de <span id="cb-total">0</span></span>
+      <div class="cycle-progress-wrap"><div class="cycle-progress-fill" id="cycle-fill"></div></div>
+      <span id="cb-status" style="white-space:nowrap;">—</span>
+    </div>
+  </div>
+</div>
+
+<script>
+let running = false;
+let stopped = false;
+let totalViews = 0;
+let totalScrolls = 0;
+let startTime = null;
+let timerInterval = null;
+let scrollAnim = null;
+let currentScrollPos = 0;
+
+function log(msg, type = 'dim') {
+  const box = document.getElementById('log-box');
+  const ts = new Date().toLocaleTimeString('pt-BR');
+  const d = document.createElement('div');
+  d.className = 'll ' + type;
+  d.textContent = `[${ts}] ${msg}`;
+  box.appendChild(d);
+  box.scrollTop = box.scrollHeight;
+}
+
+function clearLog() {
+  document.getElementById('log-box').innerHTML = '';
+}
+
+function setBadge(text, cls) {
+  const b = document.getElementById('vis-badge');
+  b.textContent = text;
+  b.className = 'vis-badge ' + cls;
+}
+
+function setProgress(pct) {
+  pct = Math.min(100, Math.max(0, pct));
+  document.getElementById('prog-fill').style.width = pct + '%';
+  document.getElementById('pct-label').textContent = Math.round(pct) + '%';
+  document.getElementById('cycle-fill').style.width = pct + '%';
+}
+
+function updateStats() {
+  document.getElementById('s-views').textContent = totalViews;
+  document.getElementById('s-scrolls').textContent = totalScrolls;
+  if (startTime) {
+    const secs = Math.floor((Date.now() - startTime) / 1000);
+    document.getElementById('s-time').textContent = secs < 60 ? secs + 's' : Math.floor(secs/60) + 'm' + (secs%60) + 's';
+  }
+}
+
+function sleep(ms) {
+  return new Promise(res => {
+    const t = setTimeout(res, ms);
+    window._sleepTimer = t;
+  });
+}
+
+async function loadUrl(url) {
+  const frame = document.getElementById('viewer-frame');
+  const overlay = document.getElementById('overlay');
+  overlay.innerHTML = '<div class="spinner"></div><div class="overlay-text">Carregando página...</div>';
+  overlay.style.display = 'flex';
+  setBadge('Carregando...', 'vis-loading');
+  document.getElementById('url-display').textContent = url;
+
+  return new Promise(res => {
+    frame.onload = () => {
+      overlay.style.display = 'none';
+      res();
+    };
+    frame.onerror = () => { overlay.style.display = 'none'; res(); };
+    frame.src = url;
+    setTimeout(() => { overlay.style.display = 'none'; res(); }, 6000);
+  });
+}
+
+async function simulateScroll(waitMs) {
+  const speed = parseInt(document.getElementById('cfg-speed').value);
+  const scrollFull = document.getElementById('tog-full').checked;
+  const ind = document.getElementById('scroll-ind');
+  const thumb = document.getElementById('scroll-thumb');
+  ind.classList.add('visible');
+  setBadge('Rolando...', 'vis-scrolling');
+  currentScrollPos = 0;
+
+  const steps = Math.max(6, Math.floor(waitMs / speed));
+  for (let i = 0; i <= steps; i++) {
+    if (stopped) break;
+    const pct = i / steps;
+    const thumbTop = Math.round(pct * (200 - 30));
+    thumb.style.top = thumbTop + 'px';
+    setProgress(pct * 100);
+    await sleep(speed);
+  }
+  if (!stopped) totalScrolls++;
+  ind.classList.remove('visible');
+}
+
+async function startBooster() {
+  const url = document.getElementById('url-input').value.trim();
+  if (!url || !url.startsWith('http')) { log('URL inválida! Comece com http:// ou https://', 'err'); return; }
+
+  const total = Math.max(1, parseInt(document.getElementById('cfg-views').value) || 10);
+  const waitBase = Math.max(1, parseInt(document.getElementById('cfg-wait').value) || 5) * 1000;
+  const doScroll = document.getElementById('tog-scroll').checked;
+  const doReload = document.getElementById('tog-reload').checked;
+  const doRand = document.getElementById('tog-rand').checked;
+
+  running = true; stopped = false;
+  document.getElementById('btn-start').disabled = true;
+  document.getElementById('btn-stop').disabled = false;
+  document.getElementById('live-badge').classList.add('show');
+  document.getElementById('cb-total').textContent = total;
+
+  if (!startTime) startTime = Date.now();
+  timerInterval = setInterval(updateStats, 1000);
+
+  clearLog();
+  log(`Iniciando ${total} visitas em: ${url}`, 'ok');
+
+  for (let i = 1; i <= total; i++) {
+    if (stopped) break;
+
+    document.getElementById('s-cycle').textContent = i + '/' + total;
+    document.getElementById('cb-current').textContent = i;
+    document.getElementById('cb-status').textContent = 'Carregando...';
+    log(`Visita ${i}/${total} — abrindo página...`, 'info');
+    setProgress(0);
+
+    if (doReload || i === 1) await loadUrl(url);
+    else setBadge('Ativo', 'vis-done');
+
+    if (stopped) break;
+
+    const wait = doRand ? waitBase * (0.7 + Math.random() * 0.6) : waitBase;
+
+    if (doScroll) {
+      document.getElementById('cb-status').textContent = 'Rolando...';
+      log(`  Rolando página (${Math.round(wait/1000)}s)...`, 'dim');
+      await simulateScroll(wait);
+    } else {
+      setBadge('Visitando...', 'vis-done');
+      document.getElementById('cb-status').textContent = 'Aguardando...';
+      for (let t = 0; t < wait; t += 200) {
+        if (stopped) break;
+        setProgress((t / wait) * 100);
+        await sleep(200);
+      }
+    }
+
+    if (!stopped) {
+      totalViews++;
+      updateStats();
+      log(`  Visita ${i} concluída! Total: ${totalViews} views`, 'ok');
+      setBadge('Visita ok', 'vis-done');
+      document.getElementById('cb-status').textContent = 'Concluído';
+      setProgress(100);
+      await sleep(400);
+    }
+  }
+
+  clearInterval(timerInterval);
+  running = false;
+
+  if (!stopped) {
+    log(`=== Concluído! ${totalViews} views registradas ===`, 'ok');
+    setBadge('Pronto', 'vis-done');
+    document.getElementById('s-cycle').textContent = '✓';
+    document.getElementById('cb-status').textContent = 'Pronto';
+  } else {
+    log(`Parado pelo usuário. ${totalViews} views até agora.`, 'warn');
+    setBadge('Parado', 'vis-idle');
+    document.getElementById('cb-status').textContent = 'Parado';
+  }
+
+  document.getElementById('btn-start').disabled = false;
+  document.getElementById('btn-stop').disabled = true;
+  document.getElementById('live-badge').classList.remove('show');
+}
+
+function stopBooster() {
+  stopped = true; running = false;
+  clearInterval(timerInterval);
+  if (window._sleepTimer) clearTimeout(window._sleepTimer);
+  document.getElementById('btn-start').disabled = false;
+  document.getElementById('btn-stop').disabled = true;
+  document.getElementById('live-badge').classList.remove('show');
+  document.getElementById('scroll-ind').classList.remove('visible');
+  log('Automação interrompida pelo usuário.', 'warn');
+  setBadge('Parado', 'vis-idle');
+}
+
+function resetAll() {
+  if (running) return;
+  totalViews = 0; totalScrolls = 0; startTime = null;
+  document.getElementById('s-views').textContent = '0';
+  document.getElementById('s-scrolls').textContent = '0';
+  document.getElementById('s-time').textContent = '0s';
+  document.getElementById('s-cycle').textContent = '—';
+  document.getElementById('cb-current').textContent = '0';
+  document.getElementById('cb-status').textContent = '—';
+  setProgress(0);
+  document.getElementById('viewer-frame').src = 'about:blank';
+  document.getElementById('url-display').textContent = '—';
+  setBadge('Parado', 'vis-idle');
+  document.getElementById('overlay').innerHTML = '<div style="font-size:48px;opacity:0.15;">&#9654;</div><div class="overlay-text">Inicie a automação para visualizar</div>';
+  document.getElementById('overlay').style.display = 'flex';
+  clearLog();
+  log('Resetado.', 'dim');
+}
+</script>
+</body>
+</html>
